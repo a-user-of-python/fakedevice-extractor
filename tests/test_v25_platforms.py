@@ -165,8 +165,8 @@ class MenuTests(unittest.TestCase):
                          0)
 
     def test_version(self):
-        self.assertEqual(fx.VERSION, "2.7")
-        self.assertIn("v2.7", "\n".join(fx.render_menu("normal")))
+        self.assertEqual(fx.VERSION, "2.8")
+        self.assertIn("v2.8", "\n".join(fx.render_menu("normal")))
         self.assertIn("Host:", "\n".join(fx.render_menu("normal")))
 
     def test_launchers_exist(self):
