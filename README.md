@@ -1,4 +1,4 @@
-# FakeDevice Extractor v2.6
+# FakeDevice Extractor v2.7
 
 Multi-device diagnose / repair / extraction tool, Legacy-iOS-Kit style:
 one command, numbered menu, auto-detected device state, only valid
@@ -7,16 +7,16 @@ now routes many devices to the correct public exploit path.
 
 ## Run it (Python 3, stdlib only - no Homebrew, no pip deps)
 
-### Latest (v2.6) from the zip
+### Latest (v2.7) from the zip
 
 macOS (Intel or Apple Silicon):
 
 ```bash
-cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.6 && unzip -o FakeDevice-Extractor-v2.6.zip && cd FakeDevice-Extractor-v2.6 && python3 fakedevice_extractor.py
+cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.7 && unzip -o FakeDevice-Extractor-v2.7.zip && cd FakeDevice-Extractor-v2.7 && python3 fakedevice_extractor.py
 # or, once unzipped and inside the folder: ./run.sh
 ```
 
-Windows 10/11 x86_64: unzip `FakeDevice-Extractor-v2.6.zip`, then
+Windows 10/11 x86_64: unzip `FakeDevice-Extractor-v2.7.zip`, then
 double-click `run.bat`, or in PowerShell:
 
 ```powershell
@@ -40,7 +40,7 @@ use 64-bit Windows for real work.
 Linux (x86_64/arm64):
 
 ```bash
-cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.6 && unzip -o FakeDevice-Extractor-v2.6.zip && cd FakeDevice-Extractor-v2.6 && python3 fakedevice_extractor.py
+cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.7 && unzip -o FakeDevice-Extractor-v2.7.zip && cd FakeDevice-Extractor-v2.7 && python3 fakedevice_extractor.py
 # or, once unzipped and inside the folder: ./run.sh
 ```
 
@@ -65,14 +65,15 @@ and ask for confirmation.
 
 ### Older versions
 
-This repo carries the latest source (v2.6), which supersedes all
+This repo carries the latest source (v2.7), which supersedes all
 older versions; there are no GitHub releases, so older zips are
 not downloadable here. If you already have an older zip, it runs
 the same way - substitute the version number:
 
 | Version | macOS / Linux | Windows |
 |---|---|---|
-| v2.6 (latest) | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.6 && unzip -o FakeDevice-Extractor-v2.6.zip && cd FakeDevice-Extractor-v2.6 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.
+| v2.7 (latest) | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.7 && unzip -o FakeDevice-Extractor-v2.7.zip && cd FakeDevice-Extractor-v2.7 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.\run.ps1` / `py -3 fakedevice_extractor.py` |
+| v2.6 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.6 && unzip -o FakeDevice-Extractor-v2.6.zip && cd FakeDevice-Extractor-v2.6 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.
 un.ps1` / `py -3 fakedevice_extractor.py` |
 | v2.5 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.5 && unzip -o FakeDevice-Extractor-v2.5.zip && cd FakeDevice-Extractor-v2.5 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.\run.ps1` / `py -3 fakedevice_extractor.py` |
 | v2.4 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.4 && unzip -o FakeDevice-Extractor-v2.4.zip && cd FakeDevice-Extractor-v2.4 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
@@ -81,13 +82,14 @@ un.ps1` / `py -3 fakedevice_extractor.py` |
 | v2.1 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.1 && unzip -o FakeDevice-Extractor-v2.1.zip && cd FakeDevice-Extractor-v2.1 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
 | v2.0 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.0 && unzip -o FakeDevice-Extractor-v2.0.zip && cd FakeDevice-Extractor-v2.0 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
 
-Prefer v2.6: older versions lack the later safety-audit fixes,
+Prefer v2.7: older versions lack the downloader SSL fix,
+ the later safety-audit fixes,
 A12/A13 tool matrix, APFS manager, and Windows/macOS-ARM64 host
 support. Windows launchers (`run.bat`/`run.ps1`) exist only in
 v2.5+; older versions on Windows use the `py -3` fallback (and
 checkm8 flows need macOS/Linux in every version).
 
-## Host platforms (v2.6)
+## Host platforms (v2.7)
 
 | Host | checkm8 (palera1n/checkra1n) | Dopamine/TrollStore | SSH tools once jailbroken |
 |---|---|---|---|
@@ -151,7 +153,7 @@ this file (offline brute force is trivial).
 - NVRAM writes only touch `auto-boot` / `boot-args`.
 - No custom firmware flashing, no Tristar/coprocessor writes.
 
-300 tests: `python3 -m unittest discover -s tests` - simulated-device
+316 tests: `python3 -m unittest discover -s tests` - simulated-device
 harness, zero-write invariants, code-gate attempts/cooldown (fixture
 code in tests), device-matrix routing, downloader hash/cache/refusal.
 
@@ -291,6 +293,19 @@ refused+reason for the selected device+iOS.
 - Safety unchanged: dry-run default, typed confirmations, owner
   code gate, /var/jb + /private/preboot protection, anchored
   safety allowlist. No v2.3 audit fix was weakened.
+
+## v2.7 additions
+
+Downloader SSL fix: on the python.org macOS build (no CA bundle
+wired into OpenSSL until "Install Certificates.command" is run),
+every download/API call failed with CERTIFICATE_VERIFY_FAILED
+"unable to get local issuer certificate". All urllib calls now
+build a verified TLS context from the first available CA bundle
+($SSL_CERT_FILE, certifi if installed, macOS /etc/ssl/cert.pem,
+common Linux bundles, platform default). Verification is never
+disabled; if it still fails, the error message prints the
+workaround (Install Certificates.command, SSL_CERT_FILE=..., or
+install certifi).
 
 ## v2.6 additions
 
