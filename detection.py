@@ -388,8 +388,8 @@ def missing_tools_note(present):
         "for jailbroken devices. palera1n (Download exploit tools) "
         "detects DFU itself and needs none of them.")
     lines.append(
-        "There is no official prebuilt libimobiledevice for macOS/"
-        "Windows and this tool never downloads unofficial builds. "
+        "Download tools fetches a hash-verified irecovery bundle (Legacy iOS Kit builds) for macOS/Linux; no official prebuilt libimobiledevice exists for macOS/"
+        "Windows; the bundle is pinned + hash-verified. "
         "No Homebrew needed for detection/diagnosis; if you build or "
         "obtain the tools from a source you trust, put them in "
         "tools/ or on PATH and they will be used automatically.")
