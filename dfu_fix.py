@@ -13,8 +13,9 @@ import devices as device_matrix
 import host_platform
 import fwtools
 import safety
+import detection
 
-VERSION = "2.5"
+VERSION = "2.6"
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE / "tools"
 REPORTS = HERE / "reports"
@@ -148,7 +149,7 @@ def install_palera1n_plan(dopamine_present=True, rootful=False,
 def confirmation_ok(word, answer):
     return (answer or "").strip() == word
 
-def run(cmd, timeout=60, check=False, input_text=None):
+def run(cmd, timeout=60, check=False, input_text=None, quiet=False):
     """Run a command, log it, return (rc, combined_output).
     Every command passes safety.guard() first: protected jailbreak paths,
     NVRAM allowlist, binary allowlist, write gating."""
@@ -161,7 +162,7 @@ def run(cmd, timeout=60, check=False, input_text=None):
         p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True,
                            timeout=timeout, input=input_text)
         out = (p.stdout or "") + (p.stderr or "")
-        if out.strip():
+        if out.strip() and not quiet:
             log(out.rstrip())
         if check and p.returncode != 0:
             raise SystemExit(f"command failed ({p.returncode}): {cmd[0]}")
@@ -188,37 +189,12 @@ def confirm_typed(word, prompt):
 # ---------------------------------------------------------------- parsing ---
 APPLE_VID = "0x05ac"
 def parse_usb_profiler(text):
-    """Return list of Apple USB devices with mode from system_profiler output."""
-    devices = []
-    # Split into per-device blocks by indentation headers is fragile; instead
-    # scan for Product/Vendor ID pairs with the nearest preceding name line.
-    lines = text.splitlines()
-    name = "?"
-    for i, line in enumerate(lines):
-        s = line.strip()
-        if s.endswith(":") and "ID" not in s and len(s) > 2:
-            name = s[:-1]
-        m = re.match(r"Product ID:\s*(0x[0-9a-fA-F]+)", s)
-        if m:
-            pid = m.group(1).lower()
-            vid = ""
-            for j in range(i, min(i + 4, len(lines))):
-                vm = re.search(r"Vendor ID:\s*(0x[0-9a-fA-F]+)", lines[j])
-                if vm:
-                    vid = vm.group(1).lower(); break
-            if vid == APPLE_VID:
-                devices.append({"name": name, "pid": pid, "mode": mode_for_pid(pid)})
-    return devices
+    """Apple USB devices from system_profiler output (both the
+    macOS 26+ SPUSBHostDataType and legacy SPUSBDataType formats)."""
+    return detection.parse_system_profiler(text)
 
 def mode_for_pid(pid):
-    p = int(pid, 16)
-    if p == 0x1227 or p == 0x1222:
-        return "DFU"
-    if 0x1280 <= p <= 0x1283:
-        return "recovery"
-    if p == 0x12a8 or (0x1290 <= p <= 0x12af):
-        return "normal"
-    return f"apple-other({pid})"
+    return detection.mode_for_pid(pid)
 
 def parse_nvram(text):
     """Parse `nvram -p` (tab separated) or irecovery getenv/printenv output."""
@@ -390,8 +366,10 @@ def find_tool(name):
     return None
 
 def missing_libimobile_note():
-    log("libimobiledevice tools (irecovery/iproxy/ideviceinfo) not found.")
-    log(host_platform.libimobiledevice_guidance())
+    present = {t: find_tool(t) for t in ("irecovery", "ideviceinfo",
+                                         "iproxy", "idevice_id")}
+    for line in detection.missing_tools_note(present):
+        log(line)
 
 DFU_INSTRUCTIONS = """
 DFU mode (for palera1n/checkm8; combo depends on the model):
@@ -410,26 +388,32 @@ def mode_check(args):
     log(f"Host: {host['label']}")
     for note in host["notes"]:
         log("NOTE: " + note)
-    if host["is_macos"]:
-        rc, out = run(["system_profiler", "SPUSBDataType"], timeout=30)
-        devices = parse_usb_profiler(out)
-    else:
-        # No system_profiler off macOS; ideviceinfo/irecovery below
-        # are the detection path (DFU/recovery need irecovery).
-        devices = []
-        irec = find_tool("irecovery")
-        if irec:
-            rc, out = run([irec, "-q"], timeout=30)
-            if "MODE:" in out or "ECID:" in out:
-                mode = "recovery" if "Recovery" in out else "DFU"
-                devices = [{"name": "Apple device (irecovery)",
-                            "pid": "?", "mode": mode}]
+    # Layered stdlib detection (v2.6): ioreg/SPUSBHostDataType/
+    # usbmuxd on macOS - SPUSBDataType alone returns EMPTY on
+    # macOS 26 (renamed), which hid Finder-visible DFU/recovery
+    # devices. No libimobiledevice required for detection.
+    devices, layer_notes = detection.detect_devices(
+        lambda cmd: run(cmd, timeout=30, quiet=True), host)
+    for note in layer_notes:
+        log("detect: " + note)
     if devices:
-        for d in devices:
-            log(f"USB: {d['name']}  PID {d['pid']}  mode={d['mode']}")
+        for line in detection.describe(devices):
+            log(line)
+        top = devices[0]
+        if top["mode"] in ("DFU", "recovery"):
+            log(f"Device IS present in {top['mode']} mode "
+                f"(PID {top['pid']}) - Finder/usbmuxd may show it "
+                "differently; the USB PID is the truth. palera1n "
+                "DFU helper / jailbreak flows can use it directly, "
+                "no libimobiledevice needed.")
     else:
-        log("No Apple USB device seen. Cable/port problem, or phone is off/"
-            "in a state USB does not enumerate. Try USB-A cable, direct port.")
+        log("No Apple USB device seen on any layer (ioreg/USB/"
+            "usbmuxd). Cable/port problem, or phone is off/in a "
+            "state USB does not enumerate. Try USB-A cable, direct "
+            "port. If Finder shows it, replug and re-run Check - "
+            "and paste this output.")
+    mux_dev = next((d for d in devices if d.get("source") == "usbmuxd"),
+                   None)
     # Check is read-only: cached verified palera1n only, never a
     # download during a check.
     pale = ensure_palera1n(download=False)
@@ -456,6 +440,16 @@ def mode_check(args):
                 f"Build={info.get('BuildVersion','?')}")
     else:
         missing_libimobile_note()
+    if mux_dev and not info.get("ProductType"):
+        lock_info, lock_err = detection.lockdown_get_values(
+            mux_dev.get("device_id"), host=host)
+        for k, v in lock_info.items():
+            info.setdefault(k, v)
+        if lock_info:
+            log(f"lockdown (usbmuxd, no libimobiledevice): {lock_info}")
+        elif lock_err:
+            log("lockdown query: " + lock_err +
+                " (normal if device not trusted/paired yet)")
     pt = info.get("ProductType", "")
     if pt:
         r = device_matrix.route(pt, info.get("ProductVersion", ""))
