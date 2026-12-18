@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE / "tools"
 ALLOWED_HOSTS = {"github.com", "api.github.com",
                  "objects.githubusercontent.com",
-                 "release-assets.githubusercontent.com",
+                 "release-assets.githubusercontent.com", "raw.githubusercontent.com",
                  "checkra.in", "assets.checkra.in", "havoc.app"}
 GH = "https://github.com/"
 CK = "754bb6ec4747b2e700f01307315da8c9c32c8b5816d0fe1e91d1bdfc298fe07b"
@@ -106,15 +106,61 @@ CATALOG = {
         "manual": "Rescue flow clones https://github.com/"
                   "verygenericname/SSHRD_Script --recursive (git)."},
     "libimobiledevice": {
-        "desc": "libimobiledevice (iproxy/ideviceinfo/irecovery) - no "
-                "official macOS/Windows prebuilt binaries published; "
-                "used only if already installed, never fetched from "
-                "unofficial builds",
-        "manual": "No official prebuilt libimobiledevice binaries for "
-                  "macOS/Windows - nothing downloaded. See the host "
-                  "platform matrix for per-OS guidance."},
+        "version": "Legacy iOS Kit @63179c3",
+        "desc": "libimobiledevice tools (irecovery/ideviceinfo/iproxy + "
+                "libraries) from Legacy iOS Kit (LukeZGD) - the "
+                "libimobiledevice project itself publishes no prebuilt "
+                "macOS/Linux binaries, so these are LukeZGD's builds, "
+                "pinned to one commit and SHA-256 verified per file",
+        "bundle": True},
 }
 
+
+# --- libimobiledevice bundle (v2.8) -----------------------------------
+# Source honesty: libimobiledevice/libirecovery publish source tarballs
+# only, no prebuilt macOS/Linux binaries. Legacy iOS Kit (LukeZGD)
+# ships prebuilt universal-macOS / Linux builds in its repo; we pin
+# ONE commit and verify every file's SHA-256 (computed from that
+# commit's bytes). Any mismatch = refuse + delete that file.
+LIK_COMMIT = "63179c3b4fe9d070bb0026f76feff8e763d1f37d"
+LIK_RAW = ("https://raw.githubusercontent.com/LukeZGD/Legacy-iOS-Kit/"
+           + LIK_COMMIT + "/bin/")
+LIK_BUNDLES = {
+ "macos": [
+  ("irecovery","90aaf2dd3c5f66f57f5ad3a1eb4a4599517628eb3b0fcca52ffe32c2654203db"),
+  ("ideviceinfo","0046ec32492107b9c76f23c22d764bf9f50151d9d1f59c555ca12b452f43e5e4"),
+  ("iproxy","502685ee4cf721e93e89ca8755e76ec4b5b321443ad71385ad69c29b55d19ca9"),
+  ("lib/libideviceactivation-1.0.2.dylib","1d1819668dc8125e74c8703d9cf8f3c11856126e4527670530c082b69b8abba7"),
+  ("lib/libimobiledevice-1.0.6.dylib","85b1a7ee1a913dc27e57d6a4b7ad48ed5b7d33a841e8bf62a87a0b73bb83754c"),
+  ("lib/libimobiledevice-glue-1.0.0.dylib","edecb8d6ccb2517a49abc1f5b535bcd58460501e6970039666c5852634801230"),
+  ("lib/libirecovery-1.0.5.dylib","29180bf0ac15c0ec45232a61bf80e56d0395daedd8ceee354a57c2877e73bd4e"),
+  ("lib/libplist-2.0.12.dylib","f28e8dec07e6d29f51a3d7bface798bd2698cd974f26de98f8f95730f5aa14b8"),
+  ("lib/libtatsu.0.dylib","836bdaf5a79694ce79057d43c365a0507b8bccb2bf82edcccafb5a377fb32087"),
+  ("lib/libusbmuxd-2.0.7.dylib","6bc2a936a669fd757d40561364577c58e11263604d3271a64dfaf17f99db94c5")],
+ "linux/x86_64": [
+  ("irecovery","ae4a77a654a36885a5ac000a89fbbb3462605ab4970f0cec54b953e8d5f25510"),
+  ("ideviceinfo","2129864ee582a630dfad772cf93cd5745226653ffc1fb05b351c71f7e01e91bd"),
+  ("iproxy","50ccd2507218ed98ac8793a02697d2ac8dfd6e8fbaf50215e0b13c3639a7de55"),
+  ("lib/libcrypto.so.35","bf2f5b2a27150bd578c658c43894f49486880719700968bfc1100bcac6ec9194"),
+  ("lib/libssl.so.35","f27de5b2e2efac1493fca146002968fdf1aa575c754b4ccc07cdce1b94fa3969")],
+ "linux/arm64": [
+  ("irecovery","4a1546ec2a3ca206a18248f918423bdbc541a4c21568f365a19d6d7d996e3a78"),
+  ("ideviceinfo","2e4f0ac4dfdfdcc28391f887e2411b3a576fef765daac1113ba309a86716c298"),
+  ("iproxy","0e1adb534315b00da989c2442405ef790f4c35e519b0d20590c59e8fcdc86550"),
+  ("lib/libcrypto.so.35","67d5aae9a6827f04124577d1a18fbd6592a61f29aebfc1be9b1a1864d6a955cb"),
+  ("lib/libssl.so.35","9569682cfe32fb2bde79c3bceece01c560abd9e6b985087bbad6f1d519088a39")],
+}
+def bundle_platform(host=None):
+    host = host or host_platform.detect()
+    if host["is_macos"]: return "macos"
+    if host["is_linux"] and host["arch"] in ("x86_64","arm64"):
+        return "linux/" + host["arch"]
+    return None
+def bundle_files(host=None):
+    plat = bundle_platform(host)
+    if not plat: return None
+    return [(rel, LIK_RAW + plat + "/" + rel, sha)
+            for rel, sha in LIK_BUNDLES[plat]]
 
 MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024
 MAX_API_BYTES = 5 * 1024 * 1024
@@ -207,6 +253,15 @@ def _resolve_full(key, arch=None, fetch_json=None, host=None):
         return {"error": refusal}
     if arch is not None:
         arch = host_platform.normalize_arch(arch)
+    if entry.get("bundle"):
+        files = bundle_files(host)
+        if not files:
+            return {"error": "no verified libimobiledevice bundle for "
+                             "this host (Windows: build with MSYS2 or "
+                             "supply tools/ yourself)"}
+        rel, url, sha = files[0]
+        return {"name": rel, "url": url, "sha": sha,
+                "version": entry.get("version",""), "bundle": True}
     if "manual" in entry:
         return {"error": entry["manual"], "manual": True}
     if "pinned" in entry:
@@ -356,6 +411,67 @@ def _cached_tool(key, tools_dir, log, expected_name=None, expected_sha=None):
             _quarantine(dest, log, "cache file failing its sidecar digest")
     return None
 
+def _ensure_bundle(key, entry, tools_dir, confirm, opener, offline,
+                   log, host, max_bytes):
+    files = bundle_files(host)
+    if not files:
+        log(f"{key}: no verified bundle for this host. " +
+            host_platform.libimobiledevice_guidance(host))
+        return None
+    tools_dir = Path(tools_dir)
+    missing = [(rel,url,sha) for rel,url,sha in files
+               if not _verified_dest(tools_dir/rel, sha)]
+    if not missing:
+        log(f"{key}: using verified cache in {tools_dir} "
+            f"({entry.get('version','')}, no network)")
+        return tools_dir/"irecovery"
+    if offline:
+        return _offline_miss(key, log)
+    log(f"Download: {entry['desc']}")
+    log(f"  {len(missing)} file(s) from {LIK_RAW}... "
+        f"(commit {LIK_COMMIT[:7]}), each SHA-256 verified")
+    if confirm is None or not confirm(key):
+        log(f"{key}: download cancelled/not confirmed. Nothing fetched.")
+        return None
+    for rel, url, sha in missing:
+        if not _host_ok(url):
+            log(f"{key}: REFUSED non-official/insecure URL {url}")
+            return None
+        dest = tools_dir/rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_name(dest.name + ".part"); tmp.unlink(missing_ok=True)
+        try:
+            if opener is not None:
+                got = opener(url)
+                if isinstance(got,(bytes,bytearray)):
+                    if len(got) > max_bytes: raise ValueError("too large")
+                    tmp.write_bytes(bytes(got))
+                else:
+                    final = got.geturl() if hasattr(got,"geturl") else url
+                    if not _host_ok(final): raise ValueError("bad redirect")
+                    _stream_capped(got, tmp, max_bytes, log)
+            else:
+                with _open_checked(url, timeout=120) as resp:
+                    _stream_capped(resp, tmp, max_bytes, log)
+        except Exception as e:
+            tmp.unlink(missing_ok=True)
+            log(f"{key}: download failed for {rel} "
+                f"({netssl.describe_error(e)}). Partial deleted.")
+            return None
+        if sha256_file(tmp) != sha:
+            tmp.unlink(missing_ok=True)
+            log(f"{key}: SHA-256 MISMATCH for {rel}. Refusing + deleted.")
+            return None
+        if dest.is_symlink(): _quarantine(dest, log, "symlinked destination")
+        tmp.replace(dest)
+        if "/" not in rel and os.name != "nt": dest.chmod(0o755)
+        log(f"  verified {rel}")
+    _write_sidecar(tools_dir, key, "irecovery",
+                   dict((r,s) for r,u,s in files)["irecovery"],
+                   entry.get("version",""))
+    log(f"{key}: bundle downloaded + verified -> {tools_dir}")
+    return tools_dir/"irecovery"
+
 def ensure_tool(key, tools_dir=TOOLS, confirm=None, opener=None,
                 fetch_json=None, offline=False, log=print, arch=None, host=None,
                 max_bytes=MAX_DOWNLOAD_BYTES):
@@ -371,6 +487,9 @@ def ensure_tool(key, tools_dir=TOOLS, confirm=None, opener=None,
         if key == "libimobiledevice":
             log(host_platform.libimobiledevice_guidance(host))
         return None
+    if entry.get("bundle"):
+        return _ensure_bundle(key, entry, tools_dir, confirm, opener,
+                              offline, log, host, max_bytes)
     if "pinned" in entry:
         r = _resolve_full(key, arch=arch, host=host)
         if "error" in r:
