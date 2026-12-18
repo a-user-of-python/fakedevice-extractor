@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Firmware/filesystem analysis tools for FakeDevice Extractor v2.5.
+"""Firmware/filesystem analysis tools for FakeDevice Extractor v2.6.
 
 Scoped to the DFU-on-plug issue: USB/Tristar/charging drivers, boot
 sequence, firmware components, and where they live. Pure-python parsers
