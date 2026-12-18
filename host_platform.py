@@ -141,14 +141,17 @@ def libimobiledevice_guidance(host=None):
             "for ssh/scp.")
     if host["is_macos"]:
         return (
-            "libimobiledevice on macOS: no official macOS binaries "
-            "are published, so it is used only if already installed "
-            "(tools/ or PATH) - never fetched from unofficial builds. "
-            "Detection/diagnosis do not need it (ioreg + usbmuxd); "
-            "only irecovery NVRAM access, ideviceinfo detail and "
-            "iproxy SSH forwarding use it. No Homebrew required.")
-    return ("libimobiledevice: install your distro's package "
-            "(iproxy/ideviceinfo/irecovery) and it will be used.")
+            "libimobiledevice on macOS: the project publishes no "
+            "prebuilt binaries, so Download tools fetches "
+            "irecovery/ideviceinfo/iproxy from Legacy iOS Kit "
+            "(LukeZGD), pinned to one commit, SHA-256 verified per "
+            "file, into tools/ - no Homebrew needed. Detection does "
+            "not need it (ioreg + usbmuxd); irecovery adds recovery "
+            "NVRAM read/write, ideviceinfo detail, iproxy SSH.")
+    return ("libimobiledevice on Linux: Download tools fetches "
+            "irecovery/ideviceinfo/iproxy from Legacy iOS Kit "
+            "(LukeZGD), pinned + SHA-256 verified, or install your "
+            "distro's package and it will be used.")
 
 
 def sideload_guidance(host=None):
