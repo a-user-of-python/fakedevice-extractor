@@ -124,7 +124,7 @@ class TestSafetyV22(unittest.TestCase):
                    "tweak-backup","rescue-ramdisk","save-blobs",
                    "downgrade-check","bootloop-fixer","tethered-older-ios"):
             self.assertIn(k, keys)
-        self.assertIn("v2.5", "\n".join(fx.render_menu("DFU")))
+        self.assertIn("v2.6", "\n".join(fx.render_menu("DFU")))
 
 if __name__ == "__main__":
     unittest.main()
