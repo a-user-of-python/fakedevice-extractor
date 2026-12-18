@@ -335,8 +335,8 @@ class TestDfuFixFlows(unittest.TestCase):
 
 class TestExtractorFlows(unittest.TestCase):
     def test_version_and_dopamine_action_listed(self):
-        self.assertEqual(fx.VERSION, "2.6")
-        self.assertIn("v2.6", "\n".join(fx.render_menu("normal")))
+        self.assertEqual(fx.VERSION, "2.7")
+        self.assertIn("v2.7", "\n".join(fx.render_menu("normal")))
         keys = [a[0] for a in fx.actions_for_state("normal")]
         self.assertIn("install-dopamine", keys)
 
