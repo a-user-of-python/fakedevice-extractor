@@ -98,7 +98,7 @@ class TestMenu(unittest.TestCase):
                                          dopamine=True), "jailbroken")
     def test_render_menu(self):
         text = "\n".join(fx.render_menu("jailbroken"))
-        self.assertIn("FakeDevice Extractor v2.5", text)
+        self.assertIn("FakeDevice Extractor v2.6", text)
         self.assertIn("0. Exit", text)
         self.assertIn("protected", text)
     def test_interactive_exit_and_invalid(self):
