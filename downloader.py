@@ -9,6 +9,7 @@ cache only. Never mirrors or random sites.
 """
 import hashlib, json, os, platform, re, time, urllib.request
 import host_platform
+import netssl
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse
 
@@ -164,7 +165,7 @@ def _open_checked(url, timeout=120):
     req = urllib.request.Request(
         url, headers={"User-Agent": "FakeDevice-Extractor",
                       "Accept": "application/vnd.github+json"})
-    opener = urllib.request.build_opener(_CheckedRedirects())
+    opener = netssl.https_opener(_CheckedRedirects())
     resp = opener.open(req, timeout=timeout)
     final = resp.geturl() if hasattr(resp, "geturl") else url
     if not _host_ok(final):  # final redirect host recheck
@@ -229,7 +230,8 @@ def _resolve_full(key, arch=None, fetch_json=None, host=None):
         data = fetch_json(api_url) if fetch_json is not None \
             else _fetch_api_json(api_url)
     except Exception as e:
-        return {"error": f"could not reach official release API ({e})"}
+        return {"error": "could not reach official release API "
+                             f"({netssl.describe_error(e)})"}
     if not isinstance(data, dict):
         return {"error": "official release API returned unexpected data"}
     version = str(data.get("tag_name") or data.get("name") or "")
@@ -447,7 +449,8 @@ def ensure_tool(key, tools_dir=TOOLS, confirm=None, opener=None,
                 _stream_capped(resp, tmp, max_bytes, log)
     except Exception as e:
         tmp.unlink(missing_ok=True)
-        log(f"{key}: download failed ({e}). Partial file deleted.")
+        log(f"{key}: download failed "
+            f"({netssl.describe_error(e)}). Partial file deleted.")
         if (dest.exists() or dest.is_symlink()) \
                 and not _verified_dest(dest, sha):
             _quarantine(dest, log, "unverified existing file")
