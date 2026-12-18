@@ -35,6 +35,7 @@ READ_VERBS = {"ls", "cat", "du", "df", "stat", "readlink", "grep", "head",
               "whoami", "date", "sha256sum", "shasum", "md5", "file",
               "defaults", "launchctl", "screencapture", "ideviceinfo",
               "idevice_id", "iproxy", "system_profiler", "curl", "xattr",
+              "lsusb", "pnputil",
               "python3", "ssh", "scp", "sftp", "tar", "zip", "unzip"}
 # Binaries the tool is allowed to execute at all (basename match).
 # Listing a verb here only means guard() will classify it; mutating
@@ -325,6 +326,10 @@ def classify(cmd):
         if re.search(r"(^|\s)-I(\s|$)", text):
             return "read"
         return "boot"          # jailbreak / recovery / force-revert actions
+    if base == "pnputil":
+        return "read" if "/enum-devices" in text else "write"
+    if base == "pnputil":
+        return "read" if "/enum-devices" in text else "write"
     if base == "irecovery":
         return _irecovery_kind(text)
     if base == "ideviceenterrecovery":
