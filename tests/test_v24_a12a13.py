@@ -366,8 +366,8 @@ class TestMenuGatingAndFlows(unittest.TestCase):
         self.assertIn("dopamine-update", unsup)
         nodev = [a[0] for a in fx.actions_for_state("no-device")]
         self.assertIn("a12a13-matrix", nodev)
-        self.assertEqual(fx.VERSION, "2.7")
-        self.assertIn("v2.7", "\n".join(fx.render_menu("normal")))
+        self.assertEqual(fx.VERSION, "2.8")
+        self.assertIn("v2.8", "\n".join(fx.render_menu("normal")))
 
     def test_matrix_flow_selected_device(self):
         out = io.StringIO()
@@ -506,7 +506,7 @@ class TestMenuGatingAndFlows(unittest.TestCase):
                           "--ios-version", "26.0.1"])
         self.assertEqual(rc, 0)
         self.assertIn("A12/A13 TOOL MATRIX", out.getvalue())
-        self.assertIn("FakeDevice Extractor v2.7", out.getvalue())
+        self.assertIn("FakeDevice Extractor v2.8", out.getvalue())
 
 if __name__ == "__main__":
     unittest.main()
