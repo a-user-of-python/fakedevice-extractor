@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FakeDevice Extractor v2.5 - streamlined Legacy-iOS-Kit-style front end.
+"""FakeDevice Extractor v2.6 - streamlined Legacy-iOS-Kit-style front end.
 
 One command:  python3 fakedevice_extractor.py
 Numbered menu, auto-detects device state, only shows actions valid for
@@ -22,8 +22,9 @@ import trollstorelite as tsl
 import v22
 import a12a13
 import host_platform
+detection = d.detection
 
-VERSION = "2.5"
+VERSION = "2.6"
 C = {"reset": "\033[0m", "bold": "\033[1m", "cyan": "\033[96m",
      "green": "\033[92m", "yellow": "\033[93m", "red": "\033[91m"}
 def paint(text, color):
@@ -131,29 +132,36 @@ def probe_jailbroken():
     return bool(dopamine or palera or varjb), dopamine, True
 
 def _detect_current(probe=True):
-    """Lightweight state refresh: USB mode + ideviceinfo + SSH marker
-    probe (normal mode only). Updates _LAST_INFO."""
+    """Lightweight state refresh: layered stdlib detection (ioreg/
+    SPUSBHostDataType/usbmuxd on macOS - SPUSBDataType is empty on
+    macOS 26; pnputil/usbmuxd on Windows; lsusb/usbmuxd on Linux),
+    lockdown/ideviceinfo details in normal mode, SSH marker probe.
+    No libimobiledevice required to see DFU/recovery. Updates
+    _LAST_INFO."""
     global _LAST_INFO
-    if host_platform.detect()["is_macos"]:
-        _rc, out = d.run(["system_profiler", "SPUSBDataType"], timeout=30)
-        devices_list = d.parse_usb_profiler(out)
-    else:
-        devices_list = []
+    host = host_platform.detect()
+    devices_list, _notes = detection.detect_devices(
+        lambda cmd: d.run(cmd, timeout=30, quiet=True), host)
+    if not devices_list:
         irec = d.find_tool("irecovery")
         if irec:
-            _rc, out = d.run([irec, "-q"], timeout=30)
+            _rc, out = d.run([irec, "-q"], timeout=30, quiet=True)
             if "MODE:" in out or "ECID:" in out:
                 devices_list = [{"name": "Apple device (irecovery)",
-                                 "pid": "?",
+                                 "pid": "?", "source": "irecovery",
                                  "mode": "recovery" if "Recovery" in out
                                  else "DFU"}]
-        if not devices_list and d.find_tool("ideviceinfo"):
-            devices_list = [{"name": "Apple device", "pid": "?",
-                             "mode": "normal"}]
     info = {}
+    mode = devices_list[0].get("mode") if devices_list else None
+    mux_dev = next((x for x in devices_list
+                    if x.get("source") == "usbmuxd"), None)
+    if mode == "normal" and mux_dev:
+        lock_info, _err = detection.lockdown_get_values(
+            mux_dev.get("device_id"), host=host)
+        info.update(lock_info)
     idev = d.find_tool("ideviceinfo")
-    if idev and devices_list and devices_list[0].get("mode") == "normal":
-        _rc, out = d.run([idev], timeout=30)
+    if idev and mode == "normal":
+        _rc, out = d.run([idev], timeout=30, quiet=True)
         parsed = d.parse_ideviceinfo(out)
         for k in ("ProductType", "ProductVersion", "BuildVersion",
                   "PasswordProtected"):
@@ -162,7 +170,7 @@ def _detect_current(probe=True):
     if info:
         _LAST_INFO = info
     jb = dopamine = False
-    if probe and devices_list and devices_list[0].get("mode") == "normal":
+    if probe and mode == "normal":
         jb, dopamine, _verified = probe_jailbroken()
     return detect_state(devices_list, info or _LAST_INFO,
                         jb_verified=jb, dopamine=dopamine), info
@@ -558,6 +566,11 @@ def _v22_flow(key, state="normal", ask=input, info=None, runner=None):
         pale = d.ensure_palera1n(download=False) or "palera1n"
         ok, why, plan = v22.palera1n_plan(act, pale=str(pale), boot_args=ba)
         d.log(why)
+        if act == "dfu-helper":
+            d.log("palera1n -D detects DFU itself over USB - no "
+                  "libimobiledevice (irecovery/ideviceinfo/iproxy) "
+                  "needed. If Check already shows mode=DFU "
+                  "(PID 0x1227), you are already there.")
         if not ok:
             return 1
         write = _preview_or_write(ask, act)
@@ -1346,7 +1359,7 @@ def interactive(ask=input, state=None, refresh=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="FakeDevice Extractor v2.5 - multi-device diagnose/repair/"
+        description="FakeDevice Extractor v2.6 - multi-device diagnose/repair/"
                     "extraction. No arguments = interactive menu.")
     ap.add_argument("action", nargs="?", default="menu",
                     choices=["menu"] + [a[0] for a in ACTIONS] +
