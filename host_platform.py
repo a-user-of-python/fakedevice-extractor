@@ -143,7 +143,10 @@ def libimobiledevice_guidance(host=None):
         return (
             "libimobiledevice on macOS: no official macOS binaries "
             "are published, so it is used only if already installed "
-            "(tools/ or PATH) - never fetched from unofficial builds.")
+            "(tools/ or PATH) - never fetched from unofficial builds. "
+            "Detection/diagnosis do not need it (ioreg + usbmuxd); "
+            "only irecovery NVRAM access, ideviceinfo detail and "
+            "iproxy SSH forwarding use it. No Homebrew required.")
     return ("libimobiledevice: install your distro's package "
             "(iproxy/ideviceinfo/irecovery) and it will be used.")
 
@@ -176,10 +179,11 @@ def matrix(host=None):
     rows = [
         ("menu / check / dashboard / matrices", "works",
          "pure Python 3 stdlib, no pip deps"),
-        ("device detection (ideviceinfo)", "guide" if win else "works",
-         "needs libimobiledevice (see guidance); macOS also uses "
-         "system_profiler USB scan" if not win else
-         "needs iproxy/ideviceinfo .exe you supply + Apple USB driver"),
+        ("device detection (DFU/recovery/normal)", "works",
+         "stdlib only, no libimobiledevice: "
+         + ("pnputil USB PIDs + usbmuxd TCP 27015" if win else
+            "ioreg IOUSB + SPUSBHostDataType + usbmuxd socket"
+            if host["is_macos"] else "lsusb + usbmuxd socket")),
         ("palera1n jailbreak (checkm8 A8-A11)",
          "refused" if win else "works",
          "no official Windows build; palen1x live USB / Linux / Mac"
