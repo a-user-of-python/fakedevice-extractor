@@ -1,4 +1,4 @@
-# FakeDevice Extractor v2.5
+# FakeDevice Extractor v2.6
 
 Multi-device diagnose / repair / extraction tool, Legacy-iOS-Kit style:
 one command, numbered menu, auto-detected device state, only valid
@@ -7,22 +7,24 @@ now routes many devices to the correct public exploit path.
 
 ## Run it (Python 3, stdlib only - no Homebrew, no pip deps)
 
-### Latest (v2.5) from the zip
+### Latest (v2.6) from the zip
 
 macOS (Intel or Apple Silicon):
 
 ```bash
-cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.5 && unzip -o FakeDevice-Extractor-v2.5.zip && cd FakeDevice-Extractor-v2.5 && python3 fakedevice_extractor.py
+cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.6 && unzip -o FakeDevice-Extractor-v2.6.zip && cd FakeDevice-Extractor-v2.6 && python3 fakedevice_extractor.py
 # or, once unzipped and inside the folder: ./run.sh
 ```
 
-Windows 10/11 x86_64: unzip `FakeDevice-Extractor-v2.5.zip`, then
+Windows 10/11 x86_64: unzip `FakeDevice-Extractor-v2.6.zip`, then
 double-click `run.bat`, or in PowerShell:
 
 ```powershell
-.un.ps1
+.
+un.ps1
 # if script execution is blocked:
-powershell -ExecutionPolicy Bypass -File .un.ps1
+powershell -ExecutionPolicy Bypass -File .
+un.ps1
 # fallback:
 py -3 fakedevice_extractor.py
 ```
@@ -38,7 +40,7 @@ use 64-bit Windows for real work.
 Linux (x86_64/arm64):
 
 ```bash
-cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.5 && unzip -o FakeDevice-Extractor-v2.5.zip && cd FakeDevice-Extractor-v2.5 && python3 fakedevice_extractor.py
+cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.6 && unzip -o FakeDevice-Extractor-v2.6.zip && cd FakeDevice-Extractor-v2.6 && python3 fakedevice_extractor.py
 # or, once unzipped and inside the folder: ./run.sh
 ```
 
@@ -50,7 +52,8 @@ The script lives at the repo root, so a clone runs directly:
 git clone https://github.com/a-user-of-python/fakedevice-extractor.git && cd fakedevice-extractor && python3 fakedevice_extractor.py
 ```
 
-On Windows, clone then use `run.bat`, `.un.ps1`, or
+On Windows, clone then use `run.bat`, `.
+un.ps1`, or
 `py -3 fakedevice_extractor.py` as above.
 
 ### First run
@@ -62,27 +65,29 @@ and ask for confirmation.
 
 ### Older versions
 
-This repo carries the latest source (v2.5), which supersedes all
+This repo carries the latest source (v2.6), which supersedes all
 older versions; there are no GitHub releases, so older zips are
 not downloadable here. If you already have an older zip, it runs
 the same way - substitute the version number:
 
 | Version | macOS / Linux | Windows |
 |---|---|---|
-| v2.5 (latest) | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.5 && unzip -o FakeDevice-Extractor-v2.5.zip && cd FakeDevice-Extractor-v2.5 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.un.ps1` / `py -3 fakedevice_extractor.py` |
+| v2.6 (latest) | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.6 && unzip -o FakeDevice-Extractor-v2.6.zip && cd FakeDevice-Extractor-v2.6 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.
+un.ps1` / `py -3 fakedevice_extractor.py` |
+| v2.5 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.5 && unzip -o FakeDevice-Extractor-v2.5.zip && cd FakeDevice-Extractor-v2.5 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.\run.ps1` / `py -3 fakedevice_extractor.py` |
 | v2.4 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.4 && unzip -o FakeDevice-Extractor-v2.4.zip && cd FakeDevice-Extractor-v2.4 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
 | v2.3 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.3 && unzip -o FakeDevice-Extractor-v2.3.zip && cd FakeDevice-Extractor-v2.3 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
 | v2.2 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.2 && unzip -o FakeDevice-Extractor-v2.2.zip && cd FakeDevice-Extractor-v2.2 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
 | v2.1 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.1 && unzip -o FakeDevice-Extractor-v2.1.zip && cd FakeDevice-Extractor-v2.1 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
 | v2.0 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.0 && unzip -o FakeDevice-Extractor-v2.0.zip && cd FakeDevice-Extractor-v2.0 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
 
-Prefer v2.5: older versions lack the later safety-audit fixes,
+Prefer v2.6: older versions lack the later safety-audit fixes,
 A12/A13 tool matrix, APFS manager, and Windows/macOS-ARM64 host
 support. Windows launchers (`run.bat`/`run.ps1`) exist only in
-v2.5; older versions on Windows use the `py -3` fallback (and
+v2.5+; older versions on Windows use the `py -3` fallback (and
 checkm8 flows need macOS/Linux in every version).
 
-## Host platforms (v2.5)
+## Host platforms (v2.6)
 
 | Host | checkm8 (palera1n/checkra1n) | Dopamine/TrollStore | SSH tools once jailbroken |
 |---|---|---|---|
@@ -146,7 +151,7 @@ this file (offline brute force is trivial).
 - NVRAM writes only touch `auto-boot` / `boot-args`.
 - No custom firmware flashing, no Tristar/coprocessor writes.
 
-289 tests: `python3 -m unittest discover -s tests` - simulated-device
+300 tests: `python3 -m unittest discover -s tests` - simulated-device
 harness, zero-write invariants, code-gate attempts/cooldown (fixture
 code in tests), device-matrix routing, downloader hash/cache/refusal.
 
@@ -286,6 +291,23 @@ refused+reason for the selected device+iOS.
 - Safety unchanged: dry-run default, typed confirmations, owner
   code gate, /var/jb + /private/preboot protection, anchored
   safety allowlist. No v2.3 audit fix was weakened.
+
+## v2.6 additions
+
+Device detection no longer depends on `SPUSBDataType` or
+libimobiledevice. macOS 26 renamed that data type to
+`SPUSBHostDataType` and answers the old name with empty output
+(exit 0), so v2.5 could not see a Finder-visible device in
+recovery/DFU. v2.6 detects in layers, stdlib only: `ioreg` IOUSB
+registry (Apple VID 0x05ac; DFU PID 0x1227, recovery
+0x1280-0x1283, normal 0x12a8/0x12aa/0x12ab/0x1290-0x12af) ->
+`SPUSBHostDataType` -> legacy `SPUSBDataType` -> usbmuxd socket
+(`/var/run/usbmuxd`, the Finder layer; normal mode only) with
+best-effort lockdown ProductType/iOS. Windows: `pnputil` USB PIDs +
+usbmuxd TCP 27015. Linux: `lsusb` + usbmuxd. Check reports every
+layer, the exact PID/mode, and precisely which libimobiledevice
+tools are missing and what each would add - palera1n's DFU helper
+needs none of them. No Homebrew required.
 
 ## v2.5 additions
 
