@@ -15,7 +15,7 @@ import fwtools
 import safety
 import detection
 
-VERSION = "2.7"
+VERSION = "2.8"
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE / "tools"
 REPORTS = HERE / "reports"
@@ -159,8 +159,15 @@ def run(cmd, timeout=60, check=False, input_text=None, quiet=False):
         log(f"  BLOCKED by safety layer: {reason}. Nothing was run.")
         return 126, ""
     try:
+        env = None
+        if (TOOLS / "lib").is_dir():
+            env = dict(os.environ)
+            env["LD_LIBRARY_PATH"] = str(TOOLS / "lib") + (
+                os.pathsep + env["LD_LIBRARY_PATH"]
+                if env.get("LD_LIBRARY_PATH") else "")
+        kw = {"env": env} if env is not None else {}
         p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True,
-                           timeout=timeout, input=input_text)
+                           timeout=timeout, input=input_text, **kw)
         out = (p.stdout or "") + (p.stderr or "")
         if out.strip() and not quiet:
             log(out.rstrip())
@@ -463,20 +470,85 @@ def mode_check(args):
     log("Next: `nvram` mode (most likely software cause), then `diagnose`.")
     return devices, info
 
-def read_nvram_via_irecovery():
-    irec = find_tool("irecovery")
+def parse_irecovery_query(text):
+    """Parse `irecovery -q` KEY: value lines (MODE/PRODUCT/CPID/ECID...)."""
+    out = {}
+    for line in (text or "").splitlines():
+        m = re.match(r"^([A-Z][A-Z0-9_]*):\s*(.+)$", line.strip())
+        if m:
+            out[m.group(1)] = m.group(2).strip()
+    return out
+
+def parse_getenv(text, var):
+    """Value from `irecovery -c 'getenv <var>'` output, or '' if unset.
+    iBoot prints just the value; errors/unset print nothing useful."""
+    lines = [l.strip() for l in (text or "").splitlines() if l.strip()]
+    for line in lines:
+        if "error" in line.lower() or "not found" in line.lower():
+            return ""
+    if not lines:
+        return ""
+    v = lines[-1]
+    if v.lower().startswith(var.lower()):
+        v = v[len(var):].lstrip("=:\t ").strip()
+    return v if len(v) < 200 else ""
+
+def recovery_diagnostics(irec=None):
+    """Read-only recovery diagnostics: irecovery -q + getenv reads.
+    Captures a log under reports/. Returns (query_dict, nvram_dict)."""
+    irec = irec or find_tool("irecovery")
     if not irec:
-        return None
-    rc, out = run([irec, "-q"], timeout=30)  # device info query
-    log("irecovery present. Reading env (device must be in recovery mode;")
-    log("use `palera1n -E` to enter recovery, `palera1n -n` to exit).")
+        return None, None
+    log("irecovery present. Reading recovery info + NVRAM (read-only;")
+    log("device must be in recovery mode for getenv to answer).")
+    rc, out = run([irec, "-q"], timeout=30)
+    query = parse_irecovery_query(out)
+    if query:
+        log(f"Recovery query: MODE={query.get('MODE','?')} "
+            f"PRODUCT={query.get('PRODUCT','?')} "
+            f"CPID={query.get('CPID','?')} ECID={query.get('ECID','?')}")
     vals = {}
     for var in ("auto-boot", "boot-args"):
         rc, out = run([irec, "-c", f"getenv {var}"], timeout=30)
-        v = out.strip().splitlines()[-1].strip() if out.strip() else ""
-        if v and "error" not in v.lower() and len(v) < 200:
+        v = parse_getenv(out, var)
+        if v:
             vals[var] = v
+    try:
+        REPORTS.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        (REPORTS / f"recovery-diagnostics-{stamp}.log").write_text(
+            "\n".join(LOG[-40:]) + "\n")
+        log(f"Recovery log captured: reports/recovery-diagnostics-{stamp}.log")
+    except OSError:
+        pass
+    return query, vals
+
+def read_nvram_via_irecovery():
+    _q, vals = recovery_diagnostics()
     return vals
+
+def ensure_irecovery(args):
+    """Download the verified libimobiledevice bundle if irecovery is
+    missing. Downloading is not a device write, but still confirmed;
+    dry-run never downloads."""
+    irec = find_tool("irecovery")
+    if irec:
+        return irec
+    if getattr(args, "dry_run", True) or getattr(args, "no_download", False):
+        log("[dry-run] Would download irecovery/ideviceinfo/iproxy "
+            "(Legacy iOS Kit builds, pinned commit, SHA-256 verified) "
+            "into tools/. Re-run with --write to fetch.")
+        return None
+    import downloader
+    def _confirm(key):
+        try:
+            ans = input("Download irecovery bundle (Legacy iOS Kit, "
+                        "hash-verified)? [y/N]: ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            ans = ""
+        return ans == "y"
+    downloader.ensure_tool("libimobiledevice", confirm=_confirm, log=log)
+    return find_tool("irecovery")
 
 def mode_nvram(args):
     safety.set_context(write_allowed=bool(getattr(args, "write", False)))
@@ -490,6 +562,9 @@ def mode_nvram(args):
     log("DFU/recovery even though iOS itself is fine. A restore does not")
     log("always clear it.")
     vals = read_nvram_via_irecovery()
+    if vals is None:
+        ensure_irecovery(args)
+        vals = read_nvram_via_irecovery()
     if vals is None:
         log("No irecovery. Options:")
         log(" a) `diagnose` mode (write) jailbreaks rootless and reads "
@@ -548,6 +623,17 @@ def mode_nvram(args):
             log(f"NVRAM written but reboot FAILED rc={rc}.")
             return rc or 1
         log("Test: boot unplugged, then plug in. Fixed = stays in iOS.")
+    elif not args.dry_run:
+        log("NVRAM looks clean. If it still recovery-loops, exit "
+            "recovery via irecovery -n (reboot, no NVRAM change):")
+        if confirm_typed("EXIT-RECOVERY", "Run irecovery -n (reboot)?"):
+            irec = find_tool("irecovery")
+            rc, _ = run([irec, "-n"], timeout=30)
+            if rc != 0:
+                log(f"irecovery -n FAILED rc={rc}.")
+                return rc or 1
+            log("Reboot sent. Falls back to recovery again = boot "
+                "chain/hardware, not auto-boot.")
     return 0
 
 SSH_READONLY = [
