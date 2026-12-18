@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FakeDevice Extractor v2.6 - streamlined Legacy-iOS-Kit-style front end.
+"""FakeDevice Extractor v2.7 - streamlined Legacy-iOS-Kit-style front end.
 
 One command:  python3 fakedevice_extractor.py
 Numbered menu, auto-detects device state, only shows actions valid for
@@ -22,9 +22,10 @@ import trollstorelite as tsl
 import v22
 import a12a13
 import host_platform
+import netssl
 detection = d.detection
 
-VERSION = "2.6"
+VERSION = "2.7"
 C = {"reset": "\033[0m", "bold": "\033[1m", "cyan": "\033[96m",
      "green": "\033[92m", "yellow": "\033[93m", "red": "\033[91m"}
 def paint(text, color):
@@ -1296,12 +1297,13 @@ def _ipsw_helper(ask=input, fetch=None, info=None):
         else:
             req = urllib.request.Request(
                 url, headers={"User-Agent": "FakeDevice-Extractor"})
-            with urllib.request.urlopen(req, timeout=20) as r:
+            with netssl.urlopen(req, timeout=20) as r:
                 if not r.geturl().startswith("https://api.ipsw.me/"):
                     raise ValueError(f"unexpected redirect {r.geturl()}")
                 data = json.loads(r.read(5 * 1024 * 1024).decode())
     except Exception as e:
-        d.log(f"Could not reach ipsw.me ({e}). Check manually: "
+        d.log(f"Could not reach ipsw.me "
+              f"({netssl.describe_error(e)}). Check manually: "
               f"https://ipsw.me/{pt}")
         return None
     parsed = features.parse_ipsw_me(data, identifier=pt)
@@ -1359,7 +1361,7 @@ def interactive(ask=input, state=None, refresh=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="FakeDevice Extractor v2.6 - multi-device diagnose/repair/"
+        description="FakeDevice Extractor v2.7 - multi-device diagnose/repair/"
                     "extraction. No arguments = interactive menu.")
     ap.add_argument("action", nargs="?", default="menu",
                     choices=["menu"] + [a[0] for a in ACTIONS] +
