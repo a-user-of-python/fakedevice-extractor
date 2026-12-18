@@ -109,6 +109,6 @@ class DetectionTests(unittest.TestCase):
         self.assertEqual(safety.classify(["pnputil","/enum-devices","/connected"]),"read")
         self.assertEqual(safety.classify(["pnputil","/delete-driver","x.inf"]),"write")
     def test_version(self):
-        self.assertEqual(fx.VERSION,"2.6"); self.assertEqual(d.VERSION,"2.6")
-        self.assertIn("v2.6","\n".join(fx.render_menu("DFU")))
+        self.assertEqual(fx.VERSION,"2.7"); self.assertEqual(d.VERSION,"2.7")
+        self.assertIn("v2.7","\n".join(fx.render_menu("DFU")))
 if __name__=="__main__": unittest.main()
