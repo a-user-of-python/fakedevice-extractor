@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FakeDevice Extractor v2.5: A12/A13 (Dopamine rootless) audit layer.
+"""FakeDevice Extractor v2.6: A12/A13 (Dopamine rootless) audit layer.
 
 Every tool in the front end is classified for an A12/A12X/A12Z/A13
 device + iOS combo as exactly one of:
