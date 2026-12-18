@@ -15,7 +15,7 @@ import fwtools
 import safety
 import detection
 
-VERSION = "2.6"
+VERSION = "2.7"
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE / "tools"
 REPORTS = HERE / "reports"
