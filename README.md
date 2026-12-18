@@ -7,20 +7,80 @@ now routes many devices to the correct public exploit path.
 
 ## Run it (Python 3, stdlib only - no Homebrew, no pip deps)
 
+### Latest (v2.5) from the zip
+
 macOS (Intel or Apple Silicon):
 
 ```bash
 cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.5 && unzip -o FakeDevice-Extractor-v2.5.zip && cd FakeDevice-Extractor-v2.5 && python3 fakedevice_extractor.py
-# or: ./run.sh
+# or, once unzipped and inside the folder: ./run.sh
 ```
 
-Windows 10/11 x86_64: unzip, then double-click `run.bat`, or in
-PowerShell `.\run.ps1` (if blocked:
-`powershell -ExecutionPolicy Bypass -File .\run.ps1`), or
-`py -3 fakedevice_extractor.py`. Install Python 3 from python.org
-with "Add python.exe to PATH" ticked. 32-bit Windows runs the menu,
-but modern helper tools (libimobiledevice/OpenSSH/AltServer) are
-x86_64-only in practice - use 64-bit Windows for real work.
+Windows 10/11 x86_64: unzip `FakeDevice-Extractor-v2.5.zip`, then
+double-click `run.bat`, or in PowerShell:
+
+```powershell
+.un.ps1
+# if script execution is blocked:
+powershell -ExecutionPolicy Bypass -File .un.ps1
+# fallback:
+py -3 fakedevice_extractor.py
+```
+
+Install Python 3 from python.org with "Add python.exe to PATH"
+ticked. Note: checkm8 flows (palera1n/checkra1n) are refused on
+Windows - there is no official Windows build of either; use a
+palen1x live-Linux USB, native Linux, or a Mac for those. 32-bit
+Windows runs the menu, but modern helper tools
+(libimobiledevice/OpenSSH/AltServer) are x86_64-only in practice -
+use 64-bit Windows for real work.
+
+Linux (x86_64/arm64):
+
+```bash
+cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.5 && unzip -o FakeDevice-Extractor-v2.5.zip && cd FakeDevice-Extractor-v2.5 && python3 fakedevice_extractor.py
+# or, once unzipped and inside the folder: ./run.sh
+```
+
+### Latest from this repo (clone)
+
+The script lives at the repo root, so a clone runs directly:
+
+```bash
+git clone https://github.com/a-user-of-python/fakedevice-extractor.git && cd fakedevice-extractor && python3 fakedevice_extractor.py
+```
+
+On Windows, clone then use `run.bat`, `.un.ps1`, or
+`py -3 fakedevice_extractor.py` as above.
+
+### First run
+
+Plug the device in, start the tool, and from the menu run
+**Check**, then **NVRAM**, before any write action. Read-only
+diagnosis first; write actions preview exactly what they will do
+and ask for confirmation.
+
+### Older versions
+
+This repo carries the latest source (v2.5), which supersedes all
+older versions; there are no GitHub releases, so older zips are
+not downloadable here. If you already have an older zip, it runs
+the same way - substitute the version number:
+
+| Version | macOS / Linux | Windows |
+|---|---|---|
+| v2.5 (latest) | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.5 && unzip -o FakeDevice-Extractor-v2.5.zip && cd FakeDevice-Extractor-v2.5 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.un.ps1` / `py -3 fakedevice_extractor.py` |
+| v2.4 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.4 && unzip -o FakeDevice-Extractor-v2.4.zip && cd FakeDevice-Extractor-v2.4 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
+| v2.3 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.3 && unzip -o FakeDevice-Extractor-v2.3.zip && cd FakeDevice-Extractor-v2.3 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
+| v2.2 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.2 && unzip -o FakeDevice-Extractor-v2.2.zip && cd FakeDevice-Extractor-v2.2 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
+| v2.1 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.1 && unzip -o FakeDevice-Extractor-v2.1.zip && cd FakeDevice-Extractor-v2.1 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
+| v2.0 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.0 && unzip -o FakeDevice-Extractor-v2.0.zip && cd FakeDevice-Extractor-v2.0 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
+
+Prefer v2.5: older versions lack the later safety-audit fixes,
+A12/A13 tool matrix, APFS manager, and Windows/macOS-ARM64 host
+support. Windows launchers (`run.bat`/`run.ps1`) exist only in
+v2.5; older versions on Windows use the `py -3` fallback (and
+checkm8 flows need macOS/Linux in every version).
 
 ## Host platforms (v2.5)
 
