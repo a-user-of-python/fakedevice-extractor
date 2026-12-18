@@ -28,6 +28,7 @@ import re
 import urllib.request
 
 import devices
+import netssl
 
 A12_A13_CHIPS = {"A12", "A12X", "A12Z", "A13"}
 CHECKM8_REASON = (
@@ -686,7 +687,7 @@ def fetch_latest_release(fetch_json=None, timeout=20):
                 DOPAMINE_RELEASES_API,
                 headers={"User-Agent": "FakeDevice-Extractor",
                          "Accept": "application/vnd.github+json"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with netssl.urlopen(req, timeout=timeout) as r:
                 if not r.geturl().startswith(
                         "https://api.github.com/"):
                     return None
