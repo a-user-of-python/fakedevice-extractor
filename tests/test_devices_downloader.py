@@ -99,10 +99,14 @@ class TestDownloader(unittest.TestCase):
                 opener=lambda u: (_ for _ in ()).throw(AssertionError()),
                 log=lambda m: None)
             self.assertEqual(got2, got)
-    def test_libimobiledevice_manual_only(self):
-        name, reason, sha = downloader.resolve("libimobiledevice")
-        self.assertIsNone(name)
-        self.assertIn("nothing downloaded", reason)
+    def test_libimobiledevice_bundle_resolves(self):
+        import host_platform
+        name, url, sha = downloader.resolve(
+            "libimobiledevice",
+            host=host_platform.detect("Darwin", "x86_64"))
+        self.assertEqual(name, "irecovery")
+        self.assertIn("LukeZGD/Legacy-iOS-Kit", url)
+        self.assertEqual(len(sha), 64)
 
 if __name__ == "__main__":
     unittest.main()
