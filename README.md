@@ -1,4 +1,4 @@
-# FakeDevice Extractor v2.7
+# FakeDevice Extractor v2.8
 
 Multi-device diagnose / repair / extraction tool, Legacy-iOS-Kit style:
 one command, numbered menu, auto-detected device state, only valid
@@ -7,16 +7,16 @@ now routes many devices to the correct public exploit path.
 
 ## Run it (Python 3, stdlib only - no Homebrew, no pip deps)
 
-### Latest (v2.7) from the zip
+### Latest (v2.8) from the zip
 
 macOS (Intel or Apple Silicon):
 
 ```bash
-cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.7 && unzip -o FakeDevice-Extractor-v2.7.zip && cd FakeDevice-Extractor-v2.7 && python3 fakedevice_extractor.py
+cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.8 && unzip -o FakeDevice-Extractor-v2.8.zip && cd FakeDevice-Extractor-v2.8 && python3 fakedevice_extractor.py
 # or, once unzipped and inside the folder: ./run.sh
 ```
 
-Windows 10/11 x86_64: unzip `FakeDevice-Extractor-v2.7.zip`, then
+Windows 10/11 x86_64: unzip `FakeDevice-Extractor-v2.8.zip`, then
 double-click `run.bat`, or in PowerShell:
 
 ```powershell
@@ -40,7 +40,7 @@ use 64-bit Windows for real work.
 Linux (x86_64/arm64):
 
 ```bash
-cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.7 && unzip -o FakeDevice-Extractor-v2.7.zip && cd FakeDevice-Extractor-v2.7 && python3 fakedevice_extractor.py
+cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.8 && unzip -o FakeDevice-Extractor-v2.8.zip && cd FakeDevice-Extractor-v2.8 && python3 fakedevice_extractor.py
 # or, once unzipped and inside the folder: ./run.sh
 ```
 
@@ -65,14 +65,15 @@ and ask for confirmation.
 
 ### Older versions
 
-This repo carries the latest source (v2.7), which supersedes all
+This repo carries the latest source (v2.8), which supersedes all
 older versions; there are no GitHub releases, so older zips are
 not downloadable here. If you already have an older zip, it runs
 the same way - substitute the version number:
 
 | Version | macOS / Linux | Windows |
 |---|---|---|
-| v2.7 (latest) | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.7 && unzip -o FakeDevice-Extractor-v2.7.zip && cd FakeDevice-Extractor-v2.7 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.\run.ps1` / `py -3 fakedevice_extractor.py` |
+| v2.8 (latest) | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.8 && unzip -o FakeDevice-Extractor-v2.8.zip && cd FakeDevice-Extractor-v2.8 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.\run.ps1` / `py -3 fakedevice_extractor.py` |
+| v2.7 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.7 && unzip -o FakeDevice-Extractor-v2.7.zip && cd FakeDevice-Extractor-v2.7 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.\run.ps1` / `py -3 fakedevice_extractor.py` |
 | v2.6 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.6 && unzip -o FakeDevice-Extractor-v2.6.zip && cd FakeDevice-Extractor-v2.6 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.
 un.ps1` / `py -3 fakedevice_extractor.py` |
 | v2.5 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.5 && unzip -o FakeDevice-Extractor-v2.5.zip && cd FakeDevice-Extractor-v2.5 && python3 fakedevice_extractor.py` | unzip, then `run.bat` / `.\run.ps1` / `py -3 fakedevice_extractor.py` |
@@ -82,14 +83,32 @@ un.ps1` / `py -3 fakedevice_extractor.py` |
 | v2.1 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.1 && unzip -o FakeDevice-Extractor-v2.1.zip && cd FakeDevice-Extractor-v2.1 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
 | v2.0 | `cd ~/Downloads && rm -rf FakeDevice-Extractor-v2.0 && unzip -o FakeDevice-Extractor-v2.0.zip && cd FakeDevice-Extractor-v2.0 && python3 fakedevice_extractor.py` | unzip, then `py -3 fakedevice_extractor.py` |
 
-Prefer v2.7: older versions lack the downloader SSL fix,
+Prefer v2.8: older versions lack the downloader SSL fix,
  the later safety-audit fixes,
 A12/A13 tool matrix, APFS manager, and Windows/macOS-ARM64 host
 support. Windows launchers (`run.bat`/`run.ps1`) exist only in
 v2.5+; older versions on Windows use the `py -3` fallback (and
 checkm8 flows need macOS/Linux in every version).
 
-## Host platforms (v2.7)
+## Recovery diagnostics + irecovery (v2.8)
+
+**Download exploit tools** now also fetches `irecovery`,
+`ideviceinfo` and `iproxy` (plus their libraries) into `tools/`.
+Honest source note: the libimobiledevice project publishes source
+tarballs only - no prebuilt macOS/Linux binaries. These are
+[Legacy iOS Kit](https://github.com/LukeZGD/Legacy-iOS-Kit) (LukeZGD)
+builds, pinned to commit `63179c3`, every file SHA-256 verified
+before use; a mismatch is refused and deleted. Windows gets no
+bundle (build with MSYS2 or supply `tools/` yourself).
+
+With irecovery present, **NVRAM** mode reads before it writes:
+`irecovery -q` (mode/product/ECID) and `getenv auto-boot` /
+`getenv boot-args`, captures a log in `reports/`, and only then
+offers the confirmed repair (`setenv auto-boot true`, clear
+boot-args, `saveenv`, read-back, `reboot`) or `irecovery -n`
+exit-recovery. No DFU buttons needed for any of this.
+
+## Host platforms (v2.8)
 
 | Host | checkm8 (palera1n/checkra1n) | Dopamine/TrollStore | SSH tools once jailbroken |
 |---|---|---|---|
@@ -98,9 +117,10 @@ checkm8 flows need macOS/Linux in every version).
 | Windows x86_64 | REFUSED - no official Windows build; use palen1x live-Linux USB / native Linux / a Mac (WSL/VMs do not work for checkm8 USB) | guide: AltServer (official altstore.io) Shift-click "Sideload .ipa...", or SideStore; 7-day re-signing on free Apple ID | works with iproxy.exe/ideviceinfo.exe you supply + Apple USB driver (Apple Devices/iTunes from Apple) + built-in Windows OpenSSH client |
 | Windows 32-bit x86 | refused (as above) | mostly unavailable (64-bit helpers) | mostly unavailable |
 
-libimobiledevice publishes no official prebuilt macOS/Windows
-binaries (Windows official route is building with MSYS2), so this
-tool never downloads it - put tools you trust in `tools/` or on PATH
+libimobiledevice publishes no official prebuilt binaries; on
+macOS/Linux this tool downloads Legacy iOS Kit builds pinned +
+hash-verified (see above), on Windows put tools you trust in
+`tools/` or on PATH
 (`.exe` names are found automatically on Windows). Beware lookalike
 "palera1n.exe" sites: there is no official one. Menu/CLI:
 **Host platform matrix** (`host-matrix`) shows per-OS availability
@@ -130,8 +150,9 @@ explains each download and asks first, shows progress, caches in
 `tools/`, SHA-256 verifies against pinned hashes or the digest
 published by the GitHub releases API, and refuses + deletes on
 mismatch. No published digest = no download. Offline mode uses the
-verified cache. libimobiledevice has no official macOS binaries, so it
-is used only if already installed - never fetched from random builds.
+verified cache. libimobiledevice has no official prebuilt binaries; the
+irecovery/ideviceinfo/iproxy bundle comes from Legacy iOS Kit
+(LukeZGD), pinned to one commit and hash-verified per file (v2.8).
 
 ## Filesystem write code
 
@@ -294,7 +315,7 @@ refused+reason for the selected device+iOS.
   code gate, /var/jb + /private/preboot protection, anchored
   safety allowlist. No v2.3 audit fix was weakened.
 
-## v2.7 additions
+## v2.8 additions
 
 Downloader SSL fix: on the python.org macOS build (no CA bundle
 wired into OpenSSL until "Install Certificates.command" is run),
