@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FakeDevice Extractor v2.7 - streamlined Legacy-iOS-Kit-style front end.
+"""FakeDevice Extractor v2.8 - streamlined Legacy-iOS-Kit-style front end.
 
 One command:  python3 fakedevice_extractor.py
 Numbered menu, auto-detects device state, only shows actions valid for
@@ -25,7 +25,7 @@ import host_platform
 import netssl
 detection = d.detection
 
-VERSION = "2.7"
+VERSION = "2.8"
 C = {"reset": "\033[0m", "bold": "\033[1m", "cyan": "\033[96m",
      "green": "\033[92m", "yellow": "\033[93m", "red": "\033[91m"}
 def paint(text, color):
@@ -1361,7 +1361,7 @@ def interactive(ask=input, state=None, refresh=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="FakeDevice Extractor v2.7 - multi-device diagnose/repair/"
+        description="FakeDevice Extractor v2.8 - multi-device diagnose/repair/"
                     "extraction. No arguments = interactive menu.")
     ap.add_argument("action", nargs="?", default="menu",
                     choices=["menu"] + [a[0] for a in ACTIONS] +
