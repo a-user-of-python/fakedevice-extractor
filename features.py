@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FakeDevice Extractor v2.5 extra features. Read-only first; every write
+"""FakeDevice Extractor v2.6 extra features. Read-only first; every write
 is confirmation-gated in the caller and passes safety.guard() via dfu_fix.run.
 Pure parsers/plans are unit-tested; execution uses injected runner."""
 import json, re, zipfile
