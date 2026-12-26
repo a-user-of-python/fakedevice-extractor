@@ -185,9 +185,8 @@ Host platform matrix.
 
 Free to use for anything but profit: this work is licensed under
 the Creative Commons Attribution-NonCommercial 4.0 International
-License (CC BY-NC 4.0) - use, share, and adapt it for any
-noncommercial purpose with attribution. Commercial / for-profit use
-requires prior written permission. See `LICENSE` for the full text.
+License (MIT) - use, copy, modify, and distribute it freely,
+including commercially, subject to the conditions in `LICENSE`.
 Third-party tools this program downloads or invokes (palera1n,
 checkra1n, Dopamine, TrollStore, libimobiledevice, etc.) keep their
 own licenses and are not covered by CC BY-NC.
