@@ -183,13 +183,13 @@ Host platform matrix.
 
 ## License
 
-Free to use for anything but profit: this work is licensed under
+This work is licensed under the Apache License 2.0 — see `LICENSE`.
 the Creative Commons Attribution-NonCommercial 4.0 International
-License (MIT) - use, copy, modify, and distribute it freely,
+License (Apache-2.0) - use, copy, modify, and distribute it freely,
 including commercially, subject to the conditions in `LICENSE`.
 Third-party tools this program downloads or invokes (palera1n,
 checkra1n, Dopamine, TrollStore, libimobiledevice, etc.) keep their
-own licenses and are not covered by CC BY-NC.
+own licenses and are not covered by Apache-2.0.
 
 ## TrollStore Lite (jailbroken only)
 
@@ -360,6 +360,6 @@ needs none of them. No Homebrew required.
   official prebuilt binaries; MSYS2 build or supply your own .exe).
 - Host platform matrix menu/CLI (`host-matrix`): per-OS tool
   availability (works/guide/refused) for the detected machine.
-- License: CC BY-NC 4.0 (free for any noncommercial use with
-  attribution; commercial use needs permission). Third-party tools
+- License: Apache-2.0 (free use including commercial, with
+  attribution and patent grant). Third-party tools
   keep their own licenses.
